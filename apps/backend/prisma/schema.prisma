@@ -7,3 +7,26 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum DocumentSource {
+  BCN_SOAP
+  BCN_DAILY_PDF
+
+  @@map("document_source")
+}
+
+model Document {
+  id           String         @id @default(uuid()) @db.Uuid
+  source       DocumentSource
+  logicalKey   String         @map("logical_key") @db.VarChar(100)
+  version      Int
+  url          String         @map("url") @db.VarChar(2048)
+  sha256       String         @map("sha256") @db.VarChar(64)
+  sizeBytes    Int            @map("size_bytes")
+  contentType  String         @map("content_type") @db.VarChar(100)
+  storagePath  String         @map("storage_path") @db.VarChar(2048)
+  downloadedAt DateTime       @default(now()) @map("downloaded_at")
+
+  @@unique([logicalKey, version])
+  @@map("document")
+}

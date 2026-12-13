@@ -10,11 +10,9 @@ El qué y el por qué están en [NEGOCIO.md](NEGOCIO.md).
 3. Hacer un commit por paso.
 4. Si un paso tarda el doble de lo estimado, parar y revisar el alcance.
 
-Los módulos se crean juntos, uno por uno: se acuerda el paso, se implementa y se
-revisa antes de seguir.
-
-Quién hace cada paso: **Tú** = pieza reservada o acción manual. **Claude** = lo
-implementa y tú lo revisas.
+Modo de trabajo: **tú escribes el código de todos los módulos**, como práctica.
+Claude entrega el requerimiento de cada uno, resuelve dudas y revisa. Desde la
+fase 2, un paso marcado **Claude** significa que Claude prepara ese requerimiento.
 
 ## 1. Lo que ya está verificado (13 de diciembre de 2026)
 
@@ -116,7 +114,9 @@ Siempre hay que comprobar que el archivo empieza con `%PDF`.
 **Datos**
 
 - `Document`: fuente, clave lógica (`soap:2012-01`), versión, URL, SHA-256,
-  tamaño, ruta y fecha de descarga. Único por clave y hash.
+  tamaño, ruta y fecha de descarga. Único por clave y versión. El hash se compara
+  solo con la última versión: si un documento vuelve a un contenido anterior, eso
+  también es un cambio.
 - `Series`: código, nombre, unidad, frecuencia y categoría. Compra y venta son dos
   series (`FX_EUR_BUY`, `FX_EUR_SELL`).
 - `Observation`: serie, periodo, valor decimal, revisión, documento, página y

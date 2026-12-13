@@ -3,7 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
-import { PrismaModule } from './commons/prisma/prisma.module';
+import { CommonsModule } from './commons/commons.module';
+import { DocumentsModule } from './modules/documents/documents.module';
 
 @Module({
   imports: [
@@ -17,7 +18,8 @@ import { PrismaModule } from './commons/prisma/prisma.module';
         },
       ],
     }),
-    PrismaModule,
+    CommonsModule,
+    DocumentsModule,
   ],
   controllers: [AppController],
   providers: [
