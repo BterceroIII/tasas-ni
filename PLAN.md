@@ -52,20 +52,34 @@ fuente. También dice que no es información oficial ni infalible, que el BCN pu
 suspenderlo y que no da soporte. Falta comprobar si hay una versión más reciente
 en `https://www.bcn.gob.ni/servicio-web-tipo-de-cambio`.
 
-### PDF diario: hay dos problemas
+### PDF diario: formato confirmado con 7 documentos reales
 
-1. **El nombre `tipcambDDMMYY.pdf` ya no es confiable.** El ejemplo de las
-   referencias (`tipcamb230925.pdf`) responde 404. Los buscadores muestran que en
-   2026 la ruta es otra:
-   `/sites/default/files/estadisticas/tipo-de-cambio/2026/Abril/17-abr-26.pdf`.
-2. **El sitio bloquea clientes automáticos.** Tras unas pocas peticiones
-   respondió con un captcha de Radware y **HTTP 200**. Un 200 no prueba que se
-   recibió un PDF. El servicio SOAP está en otro servidor y no bloqueó.
+Están en `apps/backend/test/fixtures/bcn-pdf/`. Van de enero de 2025 a diciembre
+de 2026 y todos tienen el mismo formato: una página, 41 monedas, 4 columnas
+(moneda, símbolo, compra y venta) y 4 decimales. La fecha y la hora van al pie.
 
-**Sin verificar:** no pude abrir ningún PDF diario. Según los buscadores, las
-columnas son moneda, símbolo, compra y venta. El símbolo no siempre es el código
-ISO (el yen aparece como `YEN`, no `JPY`). Falta confirmar si cada moneda se
-cotiza como dólares por unidad o unidades por dólar.
+**Rutas**
+
+- 2026: `/sites/default/files/estadisticas/tipo-de-cambio/2026/Agosto/04-ago-26.pdf`
+- 2025 (comprobado hasta mayo): `/sites/default/files/documentos/tipcamb230525.pdf`
+- Un sábado sin publicación responde 404 con una página HTML.
+- El ejemplo de las referencias (`tipcamb230925.pdf`) también responde 404.
+
+**Casos que el parser debe cubrir**
+
+1. La marca `2_/` junto al símbolo indica dólares por unidad de moneda (GBP, EUR,
+   AUD, SDR, XSU). Las demás son unidades de moneda por dólar.
+2. SDR, CUP, HNL, NIO y XSU no tienen venta. Es normal, no es un error.
+3. El nombre puede traer la fecha real del dato: `DERECHO ESPECIAL DE GIRO
+   23-ene-26` en el PDF del 26 de enero, y `Sucre 28-jun-19` en todos.
+4. La venta puede ser menor que la compra: VEF el 11 de diciembre de 2026
+   (936.9735 y 929.4305). No rechazar la fila por eso.
+5. Dos símbolos no son el código ISO vigente: `SDR` es `XDR`, y `VEF` fue
+   reemplazado por `VES` en 2018. Los demás coinciden.
+
+**Bloqueo:** el sitio mostró un captcha de Radware con HTTP 200 tras varias
+peticiones seguidas. Después, 8 peticiones con 15 segundos de pausa funcionaron.
+Siempre hay que comprobar que el archivo empieza con `%PDF`.
 
 ## 2. Decisiones aceptadas
 
@@ -118,12 +132,12 @@ Las horas son estimaciones. El MVP suma unas 36 horas.
 ### Fase 0. Cerrar dudas (2 h)
 
 - [x] **0.1 Tú.** Responder D1 a D7.
-- [ ] **0.2 Tú.** Descargar con el navegador 6 a 8 PDFs diarios: recientes, de
+- [x] **0.2 Tú.** Descargar con el navegador 6 a 8 PDFs diarios: recientes, de
   varios meses, uno posterior a un feriado y uno de 2025 si existe.
   *Listo cuando:* los archivos están guardados y anotaste la URL de cada uno.
   Ver "PDFs de muestra" al final.
 - [ ] **0.3 Tú.** Abrir la página del servicio web y guardar el acuerdo vigente.
-- [ ] **0.4 Claude.** Documentar el formato real del PDF: columnas, símbolos,
+- [x] **0.4 Claude.** Documentar el formato real del PDF: columnas, símbolos,
   sentido de la cotización y diferencias entre fechas.
   *Listo cuando:* hay una tabla de símbolo a código ISO sin dudas abiertas.
 
@@ -244,18 +258,17 @@ IA. Hay que decidir el modelo, porque *RNF-13* exige correr en local y sin pagos
 | RF-08 | 2.4 | RF-17 | 6.2 |
 | RF-09 | 4.1 | RF-18 | 8 (opcional) |
 
-## 8. PDFs de muestra (paso 0.2)
+## 8. PDFs de muestra
 
-Lista oficial: https://www.bcn.gob.ni/monedas-internacionales-con-relacion-al-usd-dolar
+Descargados el 13 de diciembre de 2026. Rutas relativas a
+`https://www.bcn.gob.ni/sites/default/files/`.
 
-Los enlaces salen de buscadores. Nadie los ha abierto todavía para este proyecto.
-
-| Fecha | Por qué sirve | Enlace |
+| Archivo | Ruta de origen | Por qué sirve |
 |---|---|---|
-| 26 ene 2026 | Formato actual | https://www.bcn.gob.ni/sites/default/files/estadisticas/tipo-de-cambio/2026/Enero/26-ene-26.pdf |
-| 17 abr 2026 | Formato actual | https://www.bcn.gob.ni/sites/default/files/estadisticas/tipo-de-cambio/2026/Abril/17-abr-26.pdf |
-| 4 ago 2026 | Formato actual | https://www.bcn.gob.ni/sites/default/files/estadisticas/tipo-de-cambio/2026/Agosto/04-ago-26.pdf |
-| Nov o dic 2026 | El más reciente | Elegir uno en la lista oficial |
-| 21 abr 2025 | Después de Semana Santa | https://www.bcn.gob.ni/publicaciones/tipo-de-cambio-al-21-de-abril-de-2025 |
-| 23 may 2025 | Nombre anterior | https://www.bcn.gob.ni/publicaciones/tipo-de-cambio-al-23-de-mayo-de-2025 |
-| 21 ene 2025 | Nombre anterior, enlace directo | https://www.bcn.gob.ni/sites/default/files/documentos/tipcamb210125.pdf |
+| `11-dic-26.pdf` | `estadisticas/tipo-de-cambio/2026/Diciembre/` | El más reciente. Venta menor que compra en VEF |
+| `04-ago-26.pdf` | `estadisticas/tipo-de-cambio/2026/Agosto/` | Día normal |
+| `17-abr-26.pdf` | `estadisticas/tipo-de-cambio/2026/Abril/` | Día normal |
+| `26-ene-26.pdf` | `estadisticas/tipo-de-cambio/2026/Enero/` | Fecha dentro del nombre de SDR |
+| `tipcamb230525.pdf` | `documentos/` | Nombre de archivo anterior |
+| `tipcamb210425.pdf` | `documentos/` | Después de Semana Santa |
+| `tipcamb210125.pdf` | `documentos/` | El más antiguo de la muestra |
