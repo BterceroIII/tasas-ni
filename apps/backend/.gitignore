@@ -3,6 +3,10 @@
 /node_modules
 /build
 
+# Downloaded documents
+/storage
+/import
+
 # Logs
 logs
 *.log

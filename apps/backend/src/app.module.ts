@@ -5,6 +5,9 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { CommonsModule } from './commons/commons.module';
 import { DocumentsModule } from './modules/documents/documents.module';
+import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.module';
+import { IngestionModule } from './modules/ingestion/ingestion.module';
+import { SeriesModule } from './modules/series/series.module';
 
 @Module({
   imports: [
@@ -20,6 +23,9 @@ import { DocumentsModule } from './modules/documents/documents.module';
     }),
     CommonsModule,
     DocumentsModule,
+    SeriesModule,
+    ExchangeRatesModule,
+    IngestionModule,
   ],
   controllers: [AppController],
   providers: [

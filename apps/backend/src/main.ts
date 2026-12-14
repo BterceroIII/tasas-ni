@@ -4,6 +4,7 @@ import { Logger } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { configureApp } from './app.setup';
+import { ADMIN_KEY_HEADER } from './commons/guards/admin-key.guard';
 import { AppLogger } from './commons/logger/app-logger';
 
 type SwaggerOperation = { get: (key: string) => string };
@@ -23,10 +24,15 @@ async function bootstrap() {
     .setDescription(
       'Servicio independiente y no oficial. No está afiliado al Banco Central de ' +
         'Nicaragua (BCN), que es la fuente de los datos. Los valores son ' +
-        'informativos: verificarlos con la fuente oficial antes de usarlos.',
+        'informativos: verificarlos con la fuente oficial antes de usarlos. ' +
+        'Cada respuesta lleva las cabeceras X-Data-Source y X-Disclaimer.',
     )
     .setVersion('1.0')
     .addTag('API')
+    .addApiKey(
+      { type: 'apiKey', in: 'header', name: ADMIN_KEY_HEADER },
+      ADMIN_KEY_HEADER,
+    )
     .build();
   const document = SwaggerModule.createDocument(app, config, {
     operationIdFactory: (controllerKey: string, methodKey: string) =>

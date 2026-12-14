@@ -46,6 +46,9 @@ COPY --from=build --chown=node:node /app/apps/backend/dist ./dist
 COPY --from=build --chown=node:node /app/apps/backend/prisma ./prisma
 COPY --from=build --chown=node:node /app/apps/backend/prisma.config.ts ./prisma.config.ts
 
+# STORAGE_DIR and IMPORT_DIR: mount a volume here to keep the documents.
+RUN mkdir storage import && chown node:node storage import
+
 USER node
 
 EXPOSE 4000
