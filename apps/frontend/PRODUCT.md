@@ -74,7 +74,8 @@ solo en local.
 
 - **Nombre:** Tasas NI.
 - **Independencia:** proyecto no oficial y sin afiliación con el BCN. Sin logos ni
-  nombres que sugieran lo contrario. El aviso está visible en el sitio.
+  nombres que sugieran lo contrario. El aviso está en la descripción de la página y en
+  la API. El autor quitó el pie de página que lo mostraba en pantalla.
 - **Tema:** el de tweakcn que eligió el autor
   (`tweakcn.com/r/themes/cmnfqba56000104la8fufb2f1`), con la fuente Inter, en claro
   y oscuro. Los ajustes de contraste están en `src/index.css`.
@@ -91,7 +92,7 @@ solo en local.
 Carga real del 13 de diciembre de 2026:
 
 - Tipo oficial: 5479 días, de 2012 a 2026, sin huecos.
-- Otras monedas: el 4 de agosto, y del 11 de noviembre al 11 de diciembre de 2026.
+- Otras monedas: del 4 de agosto al 11 de diciembre de 2026, 90 días hábiles.
 - Originales del BCN guardados con su hash.
 
 No hay usuarios, testimonios, métricas de uso ni casos de clientes. No inventarlos.

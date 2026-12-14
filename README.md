@@ -109,7 +109,7 @@ Carga real del 13 de diciembre de 2026:
 |---|---|
 | Tipo de cambio oficial | 5479 días, de 2012 a 2026, sin huecos |
 | Tiempo de esa carga | 3 min 22 s |
-| Otras monedas | 39, en 22 documentos (11 de noviembre a 11 de diciembre de 2026) |
+| Otras monedas | 39, en 90 documentos (4 de agosto a 11 de diciembre de 2026) |
 | Registros nuevos al repetir la carga | 0 |
 | Tests | 34 unitarios y 10 e2e |
 
