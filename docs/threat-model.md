@@ -33,6 +33,8 @@ No hay datos personales ni cuentas de usuario.
 | Inyección SQL | Consultas con Prisma, sin SQL a mano, y parámetros validados | `repositories/`, `dto/` |
 | Abuso de la API pública | Límite por IP, rango máximo de 5 años | `app.module.ts`, `series.service.ts` |
 | Alguien lanza ingestas | Clave en la cabecera `X-Admin-Key`, comparada en tiempo constante. Sin clave configurada, nadie entra | `admin-key.guard.ts` |
+| La clave de administración queda en el navegador | La app web la guarda solo en memoria. Al recargar hay que escribirla otra vez | `apps/frontend/src/features/ingestion` |
+| Otro sitio web lanza ingestas desde el navegador | CORS solo permite `GET` y `HEAD`. La app web llega a la API por el proxy de Vite, en el mismo origen | `app.setup.ts`, `vite.config.ts` |
 | Se filtran rutas internas | Las respuestas usan DTOs con campos elegidos. Los errores 500 no muestran detalle | `dto/`, `all-exception.filter.ts` |
 | Un secreto llega al repositorio | `.env` ignorado, y ejemplo sin clave | `.gitignore`, `.env.example` |
 
@@ -47,4 +49,6 @@ No hay datos personales ni cuentas de usuario.
   directamente, usar `TRUST_PROXY=0`.
 - **El límite de peticiones y el bloqueo de ingestas viven en memoria.** Sirven para
   una sola instancia.
+- **El proxy de Vite es solo para local.** Si la app web se publica, hace falta un
+  servidor que entregue `dist` y reenvíe `/api` por HTTPS.
 - **El CSV entrega la serie completa.** Con 15 años son unos 320 KB.

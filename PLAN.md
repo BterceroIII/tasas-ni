@@ -1,7 +1,7 @@
 # Plan de desarrollo: API de datos públicos del BCN
 
-Estado: **MVP terminado** el 13 de diciembre de 2026 (fases 1 a 7). Quedan el paso 0.3 y la
-fase 8, que es opcional.
+Estado: **MVP terminado** el 13 de diciembre de 2026 (fases 1 a 7), más la app web de la
+fase 9. Quedan el paso 0.3 y la fase 8, que es opcional.
 El qué y el por qué están en [NEGOCIO.md](NEGOCIO.md).
 
 ## Cómo seguir este plan
@@ -95,7 +95,7 @@ Siempre hay que comprobar que el archivo empieza con `%PDF`.
 
 ## 3. Cambios a la base del repositorio
 
-- Generar solo el backend. El frontend está fuera de alcance.
+- Generar solo el backend. El frontend llegó después del MVP, en la fase 9.
 - Quitar los módulos `auth` y `emails`, el modelo `User` y el seed. `NEGOCIO.md`
   excluye usuarios y login.
 - Conservar Swagger, logs, filtro de errores, rate limiting, Docker y tests.
@@ -235,6 +235,18 @@ Las horas son estimaciones. El MVP suma unas 36 horas.
 
 Planificar aparte cuando se apruebe el MVP. Cubre *RF-18* y es la única parte con
 IA. Hay que decidir el modelo, porque *RNF-13* exige correr en local y sin pagos.
+
+### Fase 9. App web (después del MVP)
+
+La pediste el 13 de diciembre de 2026, para ver en pantalla lo que entrega la API.
+No cambia el backend.
+
+- [x] **9.1 Claude.** Crear `apps/frontend` con React, Vite, TanStack Router, Zod,
+  Tailwind 4 y shadcn/ui.
+- [x] **9.2 Claude.** Tipo oficial con conversor e histórico, monedas, series con
+  CSV, documento de origen e ingestas.
+- [x] **9.3 Claude.** Probar las páginas con datos reales, en tema claro y oscuro,
+  y en ancho de móvil.
 
 ## 6. Riesgos
 

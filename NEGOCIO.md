@@ -124,7 +124,7 @@ Para mantener el proyecto pequeño, **no** se incluye:
 
 - Usuarios, registro, login ni claves de API por usuario.
 - Planes de pago, facturación o cualquier monetización.
-- Frontend o dashboard visual (más allá de la documentación interactiva de la API).
+- ~~Frontend o dashboard visual.~~ Se agregó el 13 de diciembre de 2026, después del MVP: una app web que muestra lo que entrega la API.
 - Despliegue en la nube o infraestructura de producción.
 - Anexos estadísticos del informe trimestral, otras publicaciones del BCN u otras instituciones (bolsa, superintendencia, etc.).
 - Tasas de compra/venta de bancos comerciales.

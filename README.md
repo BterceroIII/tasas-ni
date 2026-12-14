@@ -1,7 +1,7 @@
 # Tasas NI
 
 API REST de solo lectura con los tipos de cambio que publica el Banco Central de
-Nicaragua (BCN). Cada valor dice de qué documento salió.
+Nicaragua (BCN), y una app web que la usa. Cada valor dice de qué documento salió.
 
 > Proyecto independiente y no oficial. No está afiliado al BCN, que es la fuente de
 > los datos. Los valores son informativos.
@@ -46,6 +46,7 @@ flowchart LR
   ingestion --> parsers[Lectores de XML y PDF]
   parsers --> db[(PostgreSQL)]
   db --> api[API REST]
+  api --> app[App web]
 ```
 
 | Módulo | Qué hace |
@@ -57,7 +58,20 @@ flowchart LR
 | `series` | Series, observaciones, revisiones y CSV |
 | `exchange-rates` | Consultas directas de tasas |
 
-Stack: NestJS 11, Prisma 7, PostgreSQL 17 y Jest, en un monorepo pnpm.
+La app web (`apps/frontend`) tiene una página por cada parte de la API:
+
+| Página | Qué muestra |
+|---|---|
+| Tipo oficial | Tasa actual, conversor entre córdobas y cualquier moneda, e histórico desde 2012 |
+| Monedas | Compra y venta de cada moneda, con gráfico y tabla por fechas |
+| Series y CSV | Catálogo de series y descarga del CSV |
+| Ingestas | Historial de cargas e inicio de una carga, con la clave de administración |
+
+"Ver documento" abre el origen de cada valor: URL, versión y hash.
+
+Stack del backend: NestJS 11, Prisma 7, PostgreSQL 17 y Jest. Stack del frontend:
+React 19, Vite, TanStack Router, Query y Table, Zod, React Hook Form, Tailwind 4,
+shadcn/ui y Recharts. Todo en un monorepo pnpm.
 
 ## Decisiones
 
@@ -117,9 +131,11 @@ Requisitos: Node.js 22 o superior, pnpm y Docker con Compose.
 
 2. Escribir una clave en `ADMIN_API_KEY`, dentro de `apps/backend/.env`. Se puede
    crear con `openssl rand -hex 32`.
-3. Iniciar la app con `pnpm dev`.
-4. Abrir la documentación en http://localhost:4000/api/v1/docs.
-5. Cargar los datos. La primera carga del SOAP trae todo desde 2012:
+3. Iniciar la API y la app web con `pnpm dev`.
+4. Abrir la app web en http://localhost:5173. La documentación de la API está en
+   http://localhost:4000/api/v1/docs.
+5. Cargar los datos desde la página Ingestas, o con `curl`. La primera carga del
+   SOAP trae todo desde 2012:
 
    ```bash
    curl -X POST localhost:4000/api/v1/admin/ingestion-runs \
@@ -144,6 +160,8 @@ encendida. El horario se cambia con `INGESTION_CRON`.
 | `pnpm test` | Todos los tests unitarios |
 | `pnpm test:e2e` | Tests de la API completa con PostgreSQL |
 | `pnpm --filter backend lint` | Revisa y corrige el estilo |
+| `pnpm --filter frontend lint` | Revisa el estilo del frontend |
+| `pnpm --filter frontend doctor:ci` | Revisa el frontend con React Doctor |
 | `pnpm --filter backend prisma:migrate --name <nombre>` | Crea una migración |
 
 ## Próximos pasos
