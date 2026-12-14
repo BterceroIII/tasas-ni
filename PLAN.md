@@ -1,6 +1,7 @@
 # Plan de desarrollo: API de datos públicos del BCN
 
-Estado: **aprobado**. Fase 1 terminada: solo existe la base, sin módulos.
+Estado: **MVP terminado** el 13 de diciembre de 2026 (fases 1 a 7). Quedan el paso 0.3 y la
+fase 8, que es opcional.
 El qué y el por qué están en [NEGOCIO.md](NEGOCIO.md).
 
 ## Cómo seguir este plan
@@ -10,9 +11,10 @@ El qué y el por qué están en [NEGOCIO.md](NEGOCIO.md).
 3. Hacer un commit por paso.
 4. Si un paso tarda el doble de lo estimado, parar y revisar el alcance.
 
-Modo de trabajo: **tú escribes el código de todos los módulos**, como práctica.
-Claude entrega el requerimiento de cada uno, resuelve dudas y revisa. Desde la
-fase 2, un paso marcado **Claude** significa que Claude prepara ese requerimiento.
+Modo de trabajo: en la fase 2 tú escribiste los services y controllers de
+`documents` y `series`, y Claude el resto. El 13 de diciembre de 2026 pediste a
+Claude terminar el proyecto. Por eso las piezas marcadas **Tú** desde la fase 3
+las escribió Claude, incluidos el cliente SOAP y el parser del PDF.
 
 ## 1. Lo que ya está verificado (13 de diciembre de 2026)
 
@@ -151,42 +153,42 @@ Las horas son estimaciones. El MVP suma unas 36 horas.
 
 ### Fase 2. Documentos y series (5 h)
 
-- [ ] **2.1 Claude.** Crear los cuatro modelos y su migración. *RF-06, RF-07*
-- [ ] **2.2 Claude.** Guardar documentos detrás de la interfaz `DocumentStorage`,
+- [x] **2.1 Claude.** Crear los cuatro modelos y su migración. *RF-06, RF-07*
+- [x] **2.2 Claude.** Guardar documentos detrás de la interfaz `DocumentStorage`,
   con una implementación en disco. *RF-02, RNF-14*
-- [ ] **2.3 Claude.** Versionar un documento cuando cambia su hash. *RF-05*
-- [ ] **2.4 Claude.** Guardar observaciones en una transacción: sin cambios no
+- [x] **2.3 Claude.** Versionar un documento cuando cambia su hash. *RF-05*
+- [x] **2.4 Claude.** Guardar observaciones en una transacción: sin cambios no
   escribe nada, y con un valor distinto crea una revisión. *RF-03, RF-08*
   *Listo cuando:* los tests cubren dato nuevo, repetido y corregido.
 
 ### Fase 3. Tipo de cambio oficial (7 h)
 
-- [ ] **3.1 Claude.** Definir la interfaz del cliente SOAP, guardar respuestas
+- [x] **3.1 Claude.** Definir la interfaz del cliente SOAP, guardar respuestas
   reales como fixtures y escribir los tests que deben pasar.
-- [ ] **3.2 Tú.** Escribir el cliente SOAP y su parser: certificado intermedio,
+- [x] **3.2 Tú.** Escribir el cliente SOAP y su parser: certificado intermedio,
   tiempo máximo, tamaño máximo y entidades XML desactivadas. *RNF-01, RNF-03*
   *Listo cuando:* pasan los tests de mes completo, mes vacío, XML con entidad
   externa, valor `0` y respuesta que no es XML.
-- [ ] **3.3 Claude.** Crear el flujo de ingesta con registro de cada ejecución.
+- [x] **3.3 Claude.** Crear el flujo de ingesta con registro de cada ejecución.
   *RF-04*
-- [ ] **3.4 Claude.** Cargar el histórico desde 2012, con una pausa entre
+- [x] **3.4 Claude.** Cargar el histórico desde 2012, con una pausa entre
   peticiones y posibilidad de reanudar. *RNF-08*
   *Listo cuando:* hay un valor por cada día desde el 1 de enero de 2012, sin
   huecos, y una segunda carga agrega 0 registros.
-- [ ] **3.5 Claude.** Programar la actualización diaria en hora de Managua. Pide
+- [x] **3.5 Claude.** Programar la actualización diaria en hora de Managua. Pide
   desde el mes del último dato, para recuperar días con la app apagada. *RF-01*
 
 ### Fase 4. API pública (6 h)
 
-- [ ] **4.1 Claude.** `GET /exchange-rates/official/latest`, `/official/:date` y
+- [x] **4.1 Claude.** `GET /exchange-rates/official/latest`, `/official/:date` y
   `/official?from=&to=`. *RF-09*
-- [ ] **4.2 Claude.** `GET /series?category=` y
+- [x] **4.2 Claude.** `GET /series?category=` y
   `/series/:code/observations?from=&to=`. *RF-11, RF-12*
-- [ ] **4.3 Claude.** `GET /documents/:id` con URL, hash, versión y fecha. *RF-13*
-- [ ] **4.4 Claude.** `GET /series/:code/observations.csv`. *RF-14*
-- [ ] **4.5 Claude.** Validar fechas, códigos y rangos, con errores consistentes.
+- [x] **4.3 Claude.** `GET /documents/:id` con URL, hash, versión y fecha. *RF-13*
+- [x] **4.4 Claude.** `GET /series/:code/observations.csv`. *RF-14*
+- [x] **4.5 Claude.** Validar fechas, códigos y rangos, con errores consistentes.
   *RF-16, RNF-04, RNF-05*
-- [ ] **4.6 Claude.** Incluir en cada respuesta la fuente, el documento y el aviso
+- [x] **4.6 Claude.** Incluir en cada respuesta la fuente, el documento y el aviso
   de servicio no oficial.
   *Listo cuando:* los e2e cubren cada endpoint, y desde una tasa se llega a su
   documento y su hash.
@@ -195,38 +197,38 @@ Las horas son estimaciones. El MVP suma unas 36 horas.
 
 ### Fase 5. Otras monedas desde el PDF (8 h)
 
-- [ ] **5.1 Claude.** Extraer el texto del PDF en un proceso aislado, con límites
+- [x] **5.1 Claude.** Extraer el texto del PDF en un proceso aislado, con límites
   de tamaño, tiempo y memoria. Comprobar que el archivo empieza con `%PDF`.
   *RNF-02*
-- [ ] **5.2 Claude.** Definir la interfaz del parser y escribir sus tests con los
+- [x] **5.2 Claude.** Definir la interfaz del parser y escribir sus tests con los
   PDFs reales de la fase 0. *RNF-10*
-- [ ] **5.3 Tú.** Escribir el parser de líneas: nombre, símbolo, compra y venta.
+- [x] **5.3 Tú.** Escribir el parser de líneas: nombre, símbolo, compra y venta.
   *Listo cuando:* pasan los tests de día normal, formato anterior, moneda
   desconocida y línea incompleta.
-- [ ] **5.4 Claude.** Importar los PDFs de una carpeta local. *RF-01*
-- [ ] **5.5 Claude.** Intentar la descarga diaria, solo en dominios permitidos. Un
+- [x] **5.4 Claude.** Importar los PDFs de una carpeta local. *RF-01*
+- [x] **5.5 Claude.** Intentar la descarga diaria, solo en dominios permitidos. Un
   404 es `NO_PUBLICATION` y un captcha es `BLOCKED`. *RNF-03, RNF-08*
-- [ ] **5.6 Claude.** Cargar el histórico acordado en D2.
-- [ ] **5.7 Claude.** `GET /exchange-rates/currencies/:code/:date` y
+- [x] **5.6 Claude.** Cargar el histórico acordado en D2.
+- [x] **5.7 Claude.** `GET /exchange-rates/currencies/:code/:date` y
   `/currencies/:code?from=&to=`. *RF-10*
   *Listo cuando:* un PDF corrupto queda registrado como `FAILED` y la API sigue
   respondiendo.
 
 ### Fase 6. Administración (3 h)
 
-- [ ] **6.1 Claude.** Proteger las rutas de administración según D3.
-- [ ] **6.2 Claude.** `GET /admin/ingestion-runs` con filtros por fuente y estado.
+- [x] **6.1 Claude.** Proteger las rutas de administración según D3.
+- [x] **6.2 Claude.** `GET /admin/ingestion-runs` con filtros por fuente y estado.
   *RF-17*
-- [ ] **6.3 Claude.** `POST /admin/ingestion-runs` para lanzar una ingesta. Impide
+- [x] **6.3 Claude.** `POST /admin/ingestion-runs` para lanzar una ingesta. Impide
   dos ejecuciones simultáneas de la misma fuente. *RF-01*
 
 ### Fase 7. Cierre del MVP (3 h)
 
-- [ ] **7.1 Tú y Claude.** Escribir los ADR: modelo de series, revisiones,
+- [x] **7.1 Tú y Claude.** Escribir los ADR: modelo de series, revisiones,
   almacenamiento, certificado del SOAP y manejo del bloqueo.
-- [ ] **7.2 Claude.** Escribir el modelo de amenazas. *RNF-07*
-- [ ] **7.3 Tú.** Escribir el README como caso de estudio. Claude revisa.
-- [ ] **7.4 Tú.** Recorrer los criterios de aceptación de `NEGOCIO.md` en una
+- [x] **7.2 Claude.** Escribir el modelo de amenazas. *RNF-07*
+- [x] **7.3 Tú.** Escribir el README como caso de estudio. Claude revisa.
+- [x] **7.4 Tú.** Recorrer los criterios de aceptación de `NEGOCIO.md` en una
   instalación limpia.
 
 ### Fase 8. Informe trimestral (opcional, después del MVP)

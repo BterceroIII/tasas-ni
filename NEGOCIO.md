@@ -148,14 +148,14 @@ Si algo de esta lista parece necesario, se propone y se discute; no se implement
 
 ## 9. Criterios de aceptación del MVP
 
-- [ ] El histórico del tipo de cambio oficial desde 2012 está cargado y es consultable.
-- [ ] La ingesta diaria corre sola y deja registro de cada ejecución.
-- [ ] Ejecutar dos veces la misma ingesta no duplica datos.
-- [ ] Las otras monedas del PDF diario se consultan por fecha y por rango.
-- [ ] Cualquier dato de la API puede rastrearse hasta su documento original y su hash.
-- [ ] Un PDF corrupto o inesperado genera un error registrado, no una caída del servicio.
-- [ ] La documentación OpenAPI está disponible e indica que el servicio no es oficial.
-- [ ] Las pruebas de los parsers usan documentos reales del BCN.
+- [x] El histórico del tipo de cambio oficial desde 2012 está cargado y es consultable.
+- [x] La ingesta diaria corre sola y deja registro de cada ejecución.
+- [x] Ejecutar dos veces la misma ingesta no duplica datos.
+- [x] Las otras monedas del PDF diario se consultan por fecha y por rango.
+- [x] Cualquier dato de la API puede rastrearse hasta su documento original y su hash.
+- [x] Un PDF corrupto o inesperado genera un error registrado, no una caída del servicio.
+- [x] La documentación OpenAPI está disponible e indica que el servicio no es oficial.
+- [x] Las pruebas de los parsers usan documentos reales del BCN.
 
 ---
 
