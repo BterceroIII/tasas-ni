@@ -42,8 +42,8 @@ function yearStarts(first: number, last: number): number[] {
 }
 
 /**
- * Chart with a real time axis. A null value cuts the area, and a value alone
- * between two cuts shows as a dot.
+ * Chart with a real time axis. A point with only null values is a gap: it
+ * cuts the area and gets a gray zone. A value alone between two gaps is a dot.
  */
 export function RatePlot({ data, config, mark }: RatePlotProps) {
   const {
@@ -51,6 +51,7 @@ export function RatePlot({ data, config, mark }: RatePlotProps) {
     AreaChart,
     CartesianGrid,
     Legend,
+    ReferenceArea,
     ReferenceLine,
     Tooltip,
     XAxis,
@@ -75,6 +76,11 @@ export function RatePlot({ data, config, mark }: RatePlotProps) {
   const first = points[0]?.time ?? 0;
   const last = points.at(-1)?.time ?? 0;
   const isLong = last - first > TWO_YEARS;
+  const gaps = data.flatMap((point, index) => {
+    if (keys.some((key) => point[key] !== null)) return [];
+    const [start, end] = [points[index - 1].time, points[index + 1].time];
+    return [{ start, end, isWide: (end - start) / (last - first) > 0.25 }];
+  });
 
   return (
     <ChartContainer config={config} className="aspect-auto size-full">
@@ -99,6 +105,20 @@ export function RatePlot({ data, config, mark }: RatePlotProps) {
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} />
+        {gaps.map(({ start, end, isWide }) => (
+          <ReferenceArea
+            key={start}
+            x1={start}
+            x2={end}
+            fill="var(--muted)"
+            fillOpacity={0.6}
+            label={
+              isWide
+                ? { value: "Sin datos", fill: "var(--muted-foreground)" }
+                : undefined
+            }
+          />
+        ))}
         <XAxis
           dataKey="time"
           type="number"
@@ -120,7 +140,8 @@ export function RatePlot({ data, config, mark }: RatePlotProps) {
           width={64}
         />
         <Tooltip
-          animationDuration={150}
+          // With animation it slides in from the corner, over the first points.
+          isAnimationActive={false}
           content={
             <ChartTooltipContent
               title={(point: Point) => formatLongDate(point.date)}

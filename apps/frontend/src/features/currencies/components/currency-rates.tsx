@@ -11,12 +11,13 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatShortDate } from "@/lib/dates";
 import { currencyName } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { DateRange } from "@/schema/exchange-rates";
 import { useRates } from "@/services/exchange-rates/exchange-rates.service";
 
-import { toChartPoints } from "../lib/chart-points";
+import { isGap, toChartPoints } from "../lib/chart-points";
 import { rateColumns, singleValueColumns } from "../lib/rate-columns";
 
 const buyAndSell = {
@@ -61,6 +62,11 @@ export function CurrencyRates({ code, range }: CurrencyRatesProps) {
     );
   }
 
+  const first = rates[0];
+  const isPartial = isGap(range.from, first.date) || isGap(last.date, range.to);
+  const hasGaps = rates.some(
+    ({ date }, index) => index > 0 && isGap(rates[index - 1].date, date),
+  );
   const hasSell = rates.some(({ sell }) => sell !== null);
   return (
     <div
@@ -69,10 +75,19 @@ export function CurrencyRates({ code, range }: CurrencyRatesProps) {
         query.isPlaceholderData && "opacity-60",
       )}
     >
-      <p className="text-sm text-muted-foreground">
-        Los valores están en{" "}
-        <strong className="font-medium">{last.unit}</strong>.
-      </p>
+      <div className="max-w-[70ch] space-y-1 text-sm text-muted-foreground">
+        <p>
+          Los valores están en{" "}
+          <strong className="font-medium">{last.unit}</strong>.
+        </p>
+        {isPartial && !query.isPlaceholderData && (
+          <p>
+            En este periodo solo hay valores del {formatShortDate(first.date)}{" "}
+            al {formatShortDate(last.date)}.
+          </p>
+        )}
+        {hasGaps && <p>La zona gris son días sin datos cargados.</p>}
+      </div>
       <RateChart
         data={toChartPoints(rates)}
         config={hasSell ? buyAndSell : singleValue}
