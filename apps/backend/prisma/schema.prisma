@@ -26,7 +26,81 @@ model Document {
   contentType  String         @map("content_type") @db.VarChar(100)
   storagePath  String         @map("storage_path") @db.VarChar(2048)
   downloadedAt DateTime       @default(now()) @map("downloaded_at")
+  observations Observation[]
 
   @@unique([logicalKey, version])
   @@map("document")
+}
+
+enum SeriesCategory {
+  OFFICIAL_RATE
+  FOREIGN_CURRENCY
+
+  @@map("series_category")
+}
+
+enum SeriesFrequency {
+  DAILY
+
+  @@map("series_frequency")
+}
+
+model Series {
+  id           String          @id @default(uuid()) @db.Uuid
+  code         String          @unique @db.VarChar(50)
+  name         String          @db.VarChar(150)
+  unit         String          @db.VarChar(50)
+  frequency    SeriesFrequency
+  category     SeriesCategory
+  observations Observation[]
+
+  @@map("series")
+}
+
+/// A value is never updated: a correction is a new row with the next revision.
+model Observation {
+  id         String   @id @default(uuid()) @db.Uuid
+  seriesId   String   @map("series_id") @db.Uuid
+  series     Series   @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  documentId String   @map("document_id") @db.Uuid
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  period     DateTime @db.Date
+  value      Decimal  @db.Decimal(18, 4)
+  revision   Int
+  page       Int?
+  table      String?  @map("table_ref") @db.VarChar(50)
+
+  @@unique([seriesId, period, revision])
+  @@map("observation")
+}
+
+enum IngestionSource {
+  BCN_SOAP
+  BCN_DAILY_PDF
+  LOCAL_PDF_FOLDER
+
+  @@map("ingestion_source")
+}
+
+enum IngestionStatus {
+  RUNNING
+  SUCCESS
+  NO_PUBLICATION
+  BLOCKED
+  FAILED
+
+  @@map("ingestion_status")
+}
+
+model IngestionRun {
+  id         String          @id @default(uuid()) @db.Uuid
+  source     IngestionSource
+  status     IngestionStatus @default(RUNNING)
+  startedAt  DateTime        @default(now()) @map("started_at")
+  finishedAt DateTime?       @map("finished_at")
+  newRecords Int             @default(0) @map("new_records")
+  error      String?         @db.VarChar(2000)
+
+  @@index([startedAt])
+  @@map("ingestion_run")
 }
