@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as IngestasRouteImport } from './routes/ingestas'
 import { Route as SeriesRouteImport } from './routes/series'
 import { Route as DocumentosIdRouteImport } from './routes/documentos.$id'
 import { Route as MonedasIndexRouteImport } from './routes/monedas.index'
@@ -19,11 +18,6 @@ import { Route as MonedasCodeRouteImport } from './routes/monedas.$code'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IngestasRoute = IngestasRouteImport.update({
-  id: '/ingestas',
-  path: '/ingestas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeriesRoute = SeriesRouteImport.update({
@@ -49,7 +43,6 @@ const MonedasCodeRoute = MonedasCodeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/ingestas': typeof IngestasRoute
   '/series': typeof SeriesRoute
   '/documentos/$id': typeof DocumentosIdRoute
   '/monedas/$code': typeof MonedasCodeRoute
@@ -57,7 +50,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/ingestas': typeof IngestasRoute
   '/series': typeof SeriesRoute
   '/documentos/$id': typeof DocumentosIdRoute
   '/monedas/$code': typeof MonedasCodeRoute
@@ -66,7 +58,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/ingestas': typeof IngestasRoute
   '/series': typeof SeriesRoute
   '/documentos/$id': typeof DocumentosIdRoute
   '/monedas/$code': typeof MonedasCodeRoute
@@ -75,24 +66,12 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/ingestas'
-    | '/series'
-    | '/documentos/$id'
-    | '/monedas/$code'
-    | '/monedas/'
+    '/' | '/series' | '/documentos/$id' | '/monedas/$code' | '/monedas/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/ingestas'
-    | '/series'
-    | '/documentos/$id'
-    | '/monedas/$code'
-    | '/monedas'
+  to: '/' | '/series' | '/documentos/$id' | '/monedas/$code' | '/monedas'
   id:
     | '__root__'
     | '/'
-    | '/ingestas'
     | '/series'
     | '/documentos/$id'
     | '/monedas/$code'
@@ -101,7 +80,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  IngestasRoute: typeof IngestasRoute
   SeriesRoute: typeof SeriesRoute
   DocumentosIdRoute: typeof DocumentosIdRoute
   MonedasCodeRoute: typeof MonedasCodeRoute
@@ -115,13 +93,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ingestas': {
-      id: '/ingestas'
-      path: '/ingestas'
-      fullPath: '/ingestas'
-      preLoaderRoute: typeof IngestasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/series': {
@@ -157,7 +128,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  IngestasRoute: IngestasRoute,
   SeriesRoute: SeriesRoute,
   DocumentosIdRoute: DocumentosIdRoute,
   MonedasCodeRoute: MonedasCodeRoute,

@@ -1,5 +1,6 @@
-/** Dates travel as YYYY-MM-DD, without time or time zone. */
+import { z } from "zod";
 
+/** Dates travel as YYYY-MM-DD, without time or time zone. */
 export const FIRST_DATE = "2012-01-01";
 
 /** Current date in Nicaragua, where the rates are published. */
@@ -45,3 +46,15 @@ export const formatShortDate = (date: string) =>
   shortDate.format(new Date(date));
 export const formatDateTime = (instant: string) =>
   dateTime.format(new Date(instant));
+
+/** "2019-03-15" to "15/03/2019", the order used in Nicaragua. */
+export const toDateText = (date: string) => date.split("-").reverse().join("/");
+
+/** "15/3/2019" to "2019-03-15". Returns "" while the text is not a real day. */
+export function parseDateText(text: string): string {
+  const parts = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(text.trim());
+  if (!parts) return "";
+  const [, day, month, year] = parts;
+  const date = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+  return z.iso.date().safeParse(date).success ? date : "";
+}

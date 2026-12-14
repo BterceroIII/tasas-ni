@@ -65,7 +65,6 @@ La app web (`apps/frontend`) tiene una página por cada parte de la API:
 | Por fecha | Tasa en córdobas de cualquier moneda en una fecha, cómo se calcula, conversor e histórico desde 2012. La consulta queda en la URL |
 | Monedas | Compra y venta de cada moneda, con gráfico y tabla por fechas |
 | Series y CSV | Catálogo de series y descarga del CSV |
-| Ingestas | Historial de cargas e inicio de una carga, con la clave de administración |
 
 "Ver documento" abre el origen de cada valor: URL, versión y hash.
 
@@ -134,8 +133,7 @@ Requisitos: Node.js 22 o superior, pnpm y Docker con Compose.
 3. Iniciar la API y la app web con `pnpm dev`.
 4. Abrir la app web en http://localhost:5173. La documentación de la API está en
    http://localhost:4000/api/v1/docs.
-5. Cargar los datos desde la página Ingestas, o con `curl`. La primera carga del
-   SOAP trae todo desde 2012:
+5. Cargar los datos con `curl`. La primera carga del SOAP trae todo desde 2012:
 
    ```bash
    curl -X POST localhost:4000/api/v1/admin/ingestion-runs \

@@ -1,6 +1,6 @@
+import { DatePicker } from "@/components/shared/date-picker";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { FIRST_DATE, daysAgo, today } from "@/lib/dates";
 import { rangeSearchSchema, type DateRange } from "@/schema/exchange-rates";
 
@@ -11,13 +11,15 @@ const presets = [
   { label: "5 años", days: 1825 },
 ];
 
+const sides = { from: "Desde", to: "Hasta" };
+
 type RangeFilterProps = {
   range: DateRange;
   onChange: (range: DateRange) => void;
 };
 
 export function RangeFilter({ range, onChange }: RangeFilterProps) {
-  // An unfinished date is not a range yet: it waits until both are valid.
+  // An unfinished or future date is not a range yet: the last one stays.
   const change = (next: DateRange) => {
     const isValid = Object.values(next).every(
       (date) => date >= FIRST_DATE && date <= today(),
@@ -44,21 +46,13 @@ export function RangeFilter({ range, onChange }: RangeFilterProps) {
         })}
       </div>
       {(["from", "to"] as const).map((side) => (
-        <Field key={side} className="w-auto gap-1.5">
-          <FieldLabel htmlFor={side}>
-            {side === "from" ? "Desde" : "Hasta"}
-          </FieldLabel>
-          <Input
-            key={range[side]}
+        <Field key={side} className="w-36 gap-1.5">
+          <FieldLabel htmlFor={side}>{sides[side]}</FieldLabel>
+          <DatePicker
             id={side}
-            type="date"
-            min={FIRST_DATE}
-            max={today()}
-            defaultValue={range[side]}
-            onBlur={(event) => change({ ...range, [side]: event.target.value })}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
-            }}
+            label={sides[side]}
+            value={range[side]}
+            onChange={(date) => change({ ...range, [side]: date })}
           />
         </Field>
       ))}

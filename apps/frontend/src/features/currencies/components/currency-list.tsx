@@ -4,19 +4,13 @@ import { useState } from "react";
 import { QueryError } from "@/components/shared/query-error";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { currencyName } from "@/lib/money";
+import { currencyName, matchesCurrency } from "@/lib/money";
 import { useCurrencyCodes } from "@/services/series/series.service";
-
-/** "Dólar" also matches "dolar". */
-const normalize = (text: string) =>
-  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export function CurrencyList() {
   const [search, setSearch] = useState("");
   const { data = [], error, isPending, isError, refetch } = useCurrencyCodes();
-  const codes = data.filter((code) =>
-    normalize(`${code} ${currencyName(code)}`).includes(normalize(search)),
-  );
+  const codes = data.filter((code) => matchesCurrency(code, search));
 
   return (
     <div className="space-y-3">

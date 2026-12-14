@@ -247,6 +247,8 @@ No cambia el backend.
   CSV, documento de origen e ingestas.
 - [x] **9.3 Claude.** Probar las páginas con datos reales, en tema claro y oscuro,
   y en ancho de móvil.
+- [x] **9.4 Claude.** Quitar la página de ingestas, que pediste por no ser útil. La
+  administración queda en la API.
 
 ## 6. Riesgos
 

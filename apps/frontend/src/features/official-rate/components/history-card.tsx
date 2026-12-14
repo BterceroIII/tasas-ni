@@ -21,9 +21,7 @@ import {
 
 import { YearlyTable } from "./yearly-table";
 
-const lines = [
-  { key: "value", label: "C$ por dólar", color: "var(--chart-1)" },
-];
+const config = { value: { label: "C$ por dólar", color: "var(--chart-1)" } };
 const fixedRate = { date: "2024-01-01", label: "Tasa fija" };
 
 /** One point a month is enough to draw 15 years. It leaves out future days. */
@@ -67,7 +65,7 @@ export function HistoryCard() {
           <>
             <RateChart
               data={toMonthly(data)}
-              lines={lines}
+              config={config}
               mark={fixedRate}
               label="Gráfico de córdobas por dólar, de enero de 2012 a hoy. Los valores por año están en la tabla siguiente."
             />

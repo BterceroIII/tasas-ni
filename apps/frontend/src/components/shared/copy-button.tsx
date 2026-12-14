@@ -7,10 +7,12 @@ type CopyButtonProps = {
   /** Text for the clipboard, without thousands separators. */
   value: string;
   label: string;
+  /** The main action of the page. */
+  isPrimary?: boolean;
 };
 
 /** Copies a value ready to paste into a spreadsheet. */
-export function CopyButton({ value, label }: CopyButtonProps) {
+export function CopyButton({ value, label, isPrimary }: CopyButtonProps) {
   // Keeps what was copied: another value brings the first label back.
   const [result, setResult] = useState({ value: "", message: "" });
   const message = result.value === value ? result.message : "";
@@ -27,8 +29,8 @@ export function CopyButton({ value, label }: CopyButtonProps) {
   return (
     <Button
       type="button"
-      variant="outline"
-      size="sm"
+      variant={isPrimary ? "default" : "outline"}
+      size={isPrimary ? "default" : "sm"}
       onClick={() => void copy()}
     >
       {message === "Copiado" ? (

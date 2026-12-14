@@ -23,7 +23,7 @@ export function RateResult({ rate, official }: RateResultProps) {
   return (
     <div className="space-y-5">
       <output className="block space-y-2">
-        <span className="block text-4xl font-semibold whitespace-nowrap tabular-nums sm:text-6xl">
+        <span className="block text-3xl font-semibold whitespace-nowrap text-primary tabular-nums min-[22.5rem]:text-4xl sm:text-6xl">
           C$ {value}
         </span>
         <span className="block text-pretty">
@@ -35,7 +35,7 @@ export function RateResult({ rate, official }: RateResultProps) {
         <Calculation rate={rate} official={official} value={value} />
       )}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <CopyButton value={value} label="Copiar tasa" />
+        <CopyButton value={value} label="Copiar tasa" isPrimary />
         {isDollar && <DocumentLink rate={rate} />}
       </div>
     </div>

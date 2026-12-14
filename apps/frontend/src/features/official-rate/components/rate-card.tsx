@@ -1,33 +1,24 @@
 import { Controller } from "react-hook-form";
 
+import { DatePicker } from "@/components/shared/date-picker";
 import { QueryError } from "@/components/shared/query-error";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FIRST_DATE, today } from "@/lib/dates";
-import { cordobasPerUnit, currencyName } from "@/lib/money";
+import { cordobasPerUnit } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { isNotFound } from "@/services/api";
 import { useConversionRates } from "@/services/exchange-rates/exchange-rates.service";
-import { useCurrencyCodes } from "@/services/series/series.service";
 
 import { useRateQuery } from "../hooks/use-rate-query";
 import { AmountConverter } from "./amount-converter";
 import { CurrencyCoverage } from "./currency-coverage";
+import { CurrencySelect } from "./currency-select";
 import { RateMissing } from "./rate-missing";
 import { RateResult } from "./rate-result";
 
 export function RateCard() {
   const { form, query, errors } = useRateQuery();
-  const { data: codes = [query.currency] } = useCurrencyCodes();
   const rates = useConversionRates(query.currency, query.date);
 
   const pickDate = (date: string) => {
@@ -40,37 +31,38 @@ export function RateCard() {
       <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-[11rem_minmax(0,18rem)]">
-            <Field data-invalid={!!errors.date}>
-              <FieldLabel htmlFor="date">Fecha</FieldLabel>
-              <Input
-                id="date"
-                type="date"
-                min={FIRST_DATE}
-                max={today()}
-                aria-invalid={!!errors.date}
-                aria-describedby="date-error"
-                {...form.register("date")}
-              />
-              <FieldError id="date-error" errors={[errors.date]} />
-            </Field>
+            <Controller
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                <Field data-invalid={!!errors.date}>
+                  <FieldLabel htmlFor="date">Fecha</FieldLabel>
+                  <DatePicker
+                    id="date"
+                    label="Fecha"
+                    ref={field.ref}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    aria-invalid={!!errors.date}
+                    aria-describedby="date-error"
+                  />
+                  <FieldError id="date-error" errors={[errors.date]} />
+                </Field>
+              )}
+            />
             <Controller
               control={form.control}
               name="currency"
               render={({ field }) => (
                 <Field>
                   <FieldLabel htmlFor="currency">Moneda</FieldLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="currency" ref={field.ref}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {codes.map((code) => (
-                        <SelectItem key={code} value={code}>
-                          {code} · {currencyName(code)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <CurrencySelect
+                    id="currency"
+                    ref={field.ref}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
                   <CurrencyCoverage code={query.currency} />
                 </Field>
               )}

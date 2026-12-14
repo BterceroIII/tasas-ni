@@ -17,7 +17,7 @@ Secundarios:
 
 - **Desarrollador:** explora los datos antes de integrar la API en su sistema.
 - **Administrador (el autor):** revisa qué se descargó, qué falló y por qué, e
-  inicia ingestas.
+  inicia ingestas. Usa la API, no la app web.
 
 El proyecto también es una pieza de portafolio.
 
@@ -49,10 +49,11 @@ el valor del producto está en el histórico y en la confianza, no en la tasa de
 ## Capabilities and Constraints
 
 Páginas actuales: tasa por fecha con conversor e histórico, monedas con compra y
-venta, series con CSV, documento de origen e ingestas.
+venta, series con CSV y documento de origen.
 
-- La app solo lee datos. La única acción que escribe es iniciar una ingesta, y pide
-  la clave de administración. La clave vive en memoria y nunca se guarda.
+- La app solo lee datos. No pide la clave de administración.
+- La acción más usada es copiar la tasa de una fecha de otro año. Por eso la tasa y
+  su botón de copiar llevan el color primario.
 - Hay 39 monedas además del dólar. Su histórico se carga por partes y tiene huecos.
   La interfaz muestra un hueco como hueco y nunca inventa valores intermedios.
 - Cada moneda tiene su unidad: el euro va en dólares por euro, y el yen en yenes por
@@ -66,10 +67,8 @@ venta, series con CSV, documento de origen e ingestas.
   interpretación de los datos, tasas de bancos comerciales, notificaciones.
 
 Decidido el 13 de diciembre de 2026: **la app se publicará.** Hoy solo funciona en
-local. Quedan sin decidir:
-
-- La dirección y el servicio donde se publicará. Vite hace de proxy solo en local.
-- Si la página Ingestas será visible en el sitio público.
+local. Queda sin decidir la dirección y el servicio donde se publicará. Vite hace de proxy
+solo en local.
 
 ## Brand Commitments
 
@@ -105,3 +104,7 @@ No hay usuarios, testimonios, métricas de uso ni casos de clientes. No inventar
 
 Requisito: WCAG 2.2 nivel AA, en tema claro y oscuro. Incluye contraste, uso completo
 con teclado y lector de pantalla. Cada gráfico tiene una alternativa en texto o tabla.
+
+Excepción que pidió el autor el 13 de diciembre de 2026: el borde de los campos es
+claro y tiene menos de 3:1. Cada campo conserva su etiqueta visible y un indicador de
+foco de 3:1 o más.

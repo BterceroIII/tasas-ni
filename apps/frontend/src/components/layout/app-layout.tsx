@@ -9,7 +9,6 @@ const links = [
   { to: "/", label: "Por fecha" },
   { to: "/monedas", label: "Monedas" },
   { to: "/series", label: "Series y CSV" },
-  { to: "/ingestas", label: "Ingestas" },
 ] as const;
 
 export function AppLayout() {

@@ -25,7 +25,7 @@ export type CurrencyRate = z.infer<typeof currencyRateSchema>;
 const currencyCode = z.string().regex(/^[A-Z]{3}$/);
 
 const publishedDate = z.iso
-  .date("Escribe una fecha")
+  .date("Escribe la fecha así: 15/03/2019")
   .refine((date) => date >= FIRST_DATE, "Los datos empiezan en 2012")
   .refine((date) => date <= today(), "La fecha no puede ser futura");
 

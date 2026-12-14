@@ -15,6 +15,13 @@ export function currencyName(code: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+/** "Dólar" also matches "dolar". */
+const normalize = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+export const matchesCurrency = (code: string, search: string) =>
+  normalize(`${code} ${currencyName(code)}`).includes(normalize(search.trim()));
+
 const smallRate = new Intl.NumberFormat("en-US", {
   minimumSignificantDigits: 6,
   maximumSignificantDigits: 6,

@@ -7,7 +7,6 @@
 
 :root {
   --link: var(--primary);
-  --control: oklch(0.63 0.035 257); /* border of a field: 3:1 or more */
   --error: oklch(0.55 0.2 25.3313); /* destructive, readable as text */
   --radius: 0.5rem;
   --background: oklch(0.9842 0.0034 247.8575);
@@ -74,7 +73,6 @@
   color-scheme: dark; /* native date pickers and scrollbars */
   /* Primary has 4:1 on the dark card, and small text needs 4.5:1. */
   --link: oklch(0.72 0.14 277.1173);
-  --control: oklch(0.55 0.035 257);
   --error: oklch(0.72 0.17 25.723);
   --background: oklch(0.1526 0.0315 266.26);
   --foreground: oklch(1 0 0);
@@ -89,7 +87,7 @@
   --muted: oklch(0.2795 0.0368 260.031);
   --muted-foreground: oklch(0.7107 0.0351 256.7878);
   --accent: oklch(0.2795 0.0368 260.031);
-  --accent-foreground: oklch(0.7311 0.1408 172.6834);
+  --accent-foreground: var(--link); /* as in the light theme, not green */
   --destructive: oklch(0.3958 0.1331 25.723);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.2795 0.0368 260.031);
@@ -148,7 +146,6 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-link: var(--link);
-  --color-control: var(--control);
   --color-error: var(--error);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);

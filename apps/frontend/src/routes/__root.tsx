@@ -19,7 +19,7 @@ function NotFound() {
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Esta página no existe</h1>
       <Button asChild variant="outline">
-        <Link to="/">Ir al tipo de cambio oficial</Link>
+        <Link to="/">Ir al tipo de cambio por fecha</Link>
       </Button>
     </div>
   );

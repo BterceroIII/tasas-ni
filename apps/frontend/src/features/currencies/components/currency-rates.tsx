@@ -19,11 +19,11 @@ import { useRates } from "@/services/exchange-rates/exchange-rates.service";
 import { toChartPoints } from "../lib/chart-points";
 import { rateColumns, singleValueColumns } from "../lib/rate-columns";
 
-const buyAndSell = [
-  { key: "buy", label: "Compra", color: "var(--chart-1)" },
-  { key: "sell", label: "Venta", color: "var(--chart-2)", dashed: true },
-];
-const singleValue = [{ ...buyAndSell[0], label: "Valor" }];
+const buyAndSell = {
+  buy: { label: "Compra", color: "var(--chart-1)" },
+  sell: { label: "Venta", color: "var(--chart-2)" },
+};
+const singleValue = { buy: { ...buyAndSell.buy, label: "Valor" } };
 
 const newestFirst = [{ id: "date", desc: true }];
 
@@ -54,7 +54,7 @@ export function CurrencyRates({ code, range }: CurrencyRatesProps) {
           <EmptyTitle>No hay valores en este periodo</EmptyTitle>
           <EmptyDescription>
             Elige otras fechas. El histórico de las monedas del PDF diario se
-            carga por partes desde Ingestas.
+            carga por partes.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -75,7 +75,7 @@ export function CurrencyRates({ code, range }: CurrencyRatesProps) {
       </p>
       <RateChart
         data={toChartPoints(rates)}
-        lines={hasSell ? buyAndSell : singleValue}
+        config={hasSell ? buyAndSell : singleValue}
         label={`Gráfico de ${currencyName(code)}, ${last.unit}. Los valores están en la tabla siguiente.`}
       />
       <DataTable

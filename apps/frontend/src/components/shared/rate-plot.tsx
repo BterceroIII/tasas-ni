@@ -1,10 +1,13 @@
-import { use } from "react";
+import { use, useId } from "react";
 
+import {
+  ChartContainer,
+  ChartLegendContent,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import { formatLongDate } from "@/lib/dates";
-
-// recharts is most of the weight of the app. It downloads apart, and only for
-// the pages that import this file.
-const rechartsPromise = import("recharts");
+import { rechartsPromise } from "@/lib/recharts";
 
 const TWO_YEARS = 730 * 86_400_000;
 
@@ -17,21 +20,13 @@ const dayFormat = new Intl.DateTimeFormat("es-NI", {
   month: "short",
   timeZone: "UTC",
 });
-const axisText = { fill: "var(--muted-foreground)" };
 
 type Point = { date: string } & Record<string, number | string | null>;
 
-export type RateLine = {
-  key: string;
-  label: string;
-  color: string;
-  /** Shows the line below when both have almost the same values. */
-  dashed?: boolean;
-};
-
 export type RatePlotProps = {
   data: Point[];
-  lines: RateLine[];
+  /** One area for each key. The second one is dashed, to show the first. */
+  config: ChartConfig;
   /** Vertical mark on a date. */
   mark?: { date: string; label: string };
 };
@@ -47,37 +42,63 @@ function yearStarts(first: number, last: number): number[] {
 }
 
 /**
- * Line chart with a real time axis. A null value cuts the line, and a value
- * alone between two cuts shows as a dot.
+ * Chart with a real time axis. A null value cuts the area, and a value alone
+ * between two cuts shows as a dot.
  */
-export function RatePlot({ data, lines, mark }: RatePlotProps) {
+export function RatePlot({ data, config, mark }: RatePlotProps) {
   const {
+    Area,
+    AreaChart,
     CartesianGrid,
-    Line,
-    LineChart,
+    Legend,
     ReferenceLine,
-    ResponsiveContainer,
     Tooltip,
     XAxis,
     YAxis,
   } = use(rechartsPromise);
-  const points: (Point & { time: number })[] = data.map((point) => ({
+  const id = useId();
+  const keys = Object.keys(config);
+  const points = data.map((point, index) => ({
     ...point,
     time: Date.parse(point.date),
+    // It travels with the point: while the chart moves to another range,
+    // recharts still draws the old points, and their index means nothing here.
+    alone: Object.fromEntries(
+      keys.map((key) => [
+        key,
+        point[key] !== null &&
+          data[index - 1]?.[key] == null &&
+          data[index + 1]?.[key] == null,
+      ]),
+    ),
   }));
   const first = points[0]?.time ?? 0;
   const last = points.at(-1)?.time ?? 0;
   const isLong = last - first > TWO_YEARS;
 
   return (
-    <ResponsiveContainer>
-      <LineChart
+    <ChartContainer config={config} className="aspect-auto size-full">
+      <AreaChart
         data={points}
         // Its focusable svg cannot live inside role="img": the table is the way in.
         accessibilityLayer={false}
         margin={{ top: 24, right: 16, bottom: 0, left: 0 }}
       >
-        <CartesianGrid vertical={false} stroke="var(--border)" />
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <stop
+              offset="5%"
+              stopColor={`var(--color-${keys[0]})`}
+              stopOpacity={0.3}
+            />
+            <stop
+              offset="95%"
+              stopColor={`var(--color-${keys[0]})`}
+              stopOpacity={0.02}
+            />
+          </linearGradient>
+        </defs>
+        <CartesianGrid vertical={false} />
         <XAxis
           dataKey="time"
           type="number"
@@ -91,82 +112,62 @@ export function RatePlot({ data, lines, mark }: RatePlotProps) {
           axisLine={false}
           tickMargin={8}
           minTickGap={32}
-          tick={axisText}
         />
         <YAxis
           domain={["auto", "auto"]}
           tickLine={false}
           axisLine={false}
           width={64}
-          tick={axisText}
         />
         <Tooltip
-          isAnimationActive={false}
-          cursor={{ stroke: "var(--muted-foreground)" }}
-          content={({ active, payload }) =>
-            active && payload.length > 0 ? (
-              <PointDetails point={payload[0].payload as Point} lines={lines} />
-            ) : null
+          animationDuration={150}
+          content={
+            <ChartTooltipContent
+              title={(point: Point) => formatLongDate(point.date)}
+              formatValue={(value) => value.toFixed(4)}
+            />
           }
         />
+        {keys.length > 1 && <Legend content={<ChartLegendContent />} />}
         {mark && (
           <ReferenceLine
             x={Date.parse(mark.date)}
             stroke="var(--muted-foreground)"
             strokeDasharray="4 4"
-            label={{ value: mark.label, position: "top", ...axisText }}
+            label={{
+              value: mark.label,
+              position: "top",
+              fill: "var(--muted-foreground)",
+            }}
           />
         )}
-        {lines.map(({ key, color, dashed }) => (
-          <Line
+        {keys.map((key, index) => (
+          <Area
             key={key}
             dataKey={key}
-            stroke={color}
+            type="monotone"
+            stroke={`var(--color-${key})`}
             strokeWidth={2}
-            strokeDasharray={dashed ? "6 5" : undefined}
-            dot={({ key: dotKey, cx, cy, index }) =>
-              points[index - 1]?.[key] == null &&
-              points[index + 1]?.[key] == null &&
-              points[index][key] != null ? (
-                <circle key={dotKey} cx={cx} cy={cy} r={4} fill={color} />
+            strokeDasharray={index > 0 ? "6 5" : undefined}
+            fill={index > 0 ? "none" : `url(#${id})`}
+            animationDuration={500}
+            animationEasing="ease-out"
+            dot={({ key: dotKey, cx, cy, payload }) =>
+              (payload as (typeof points)[number]).alone[key] ? (
+                <circle
+                  key={dotKey}
+                  cx={cx}
+                  cy={cy}
+                  r={4}
+                  fill={`var(--color-${key})`}
+                />
               ) : (
                 <g key={dotKey} />
               )
             }
-            isAnimationActive={false}
           />
         ))}
-      </LineChart>
-    </ResponsiveContainer>
-  );
-}
-
-function PointDetails({
-  point,
-  lines,
-}: {
-  point: Point;
-  lines: RatePlotProps["lines"];
-}) {
-  return (
-    <div className="rounded-md border bg-popover px-3 py-2 text-popover-foreground shadow-md">
-      <p className="text-muted-foreground">{formatLongDate(point.date)}</p>
-      {lines.map(
-        ({ key, label, color }) =>
-          point[key] !== null && (
-            <p key={key} className="mt-1 flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="h-0.5 w-3 rounded-full"
-                style={{ background: color }}
-              />
-              <span className="font-medium tabular-nums">
-                {Number(point[key]).toFixed(4)}
-              </span>
-              <span className="text-muted-foreground">{label}</span>
-            </p>
-          ),
-      )}
-    </div>
+      </AreaChart>
+    </ChartContainer>
   );
 }

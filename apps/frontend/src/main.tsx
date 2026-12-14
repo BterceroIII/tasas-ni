@@ -1,6 +1,7 @@
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { QueryError } from "./components/shared/query-error";
 import "./index.css";
 import { applyStoredTheme } from "./lib/theme";
 import { getContext } from "./providers/root-context";
@@ -18,6 +19,9 @@ const router = createRouter({
   scrollRestoration: true,
   defaultStructuralSharing: true,
   defaultPreloadStaleTime: 0,
+  defaultErrorComponent: ({ error, reset }) => (
+    <QueryError error={error} onRetry={reset} />
+  ),
 });
 
 declare module "@tanstack/react-router" {
