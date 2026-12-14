@@ -78,6 +78,9 @@ solo en local.
 - **Tema:** el de tweakcn que eligió el autor
   (`tweakcn.com/r/themes/cmnfqba56000104la8fufb2f1`), con la fuente Inter, en claro
   y oscuro. Los ajustes de contraste están en `src/index.css`.
+- **Color de acento:** magenta, `#C4006B` en claro y `#FF5CA8` en oscuro. Lo eligió el
+  autor en lugar del índigo del tema. Se usa poco: la tasa, la acción principal, los
+  enlaces, la selección y la primera línea de un gráfico.
 - **Idioma:** textos de la interfaz en español.
 
 ## Evidence on Hand
