@@ -76,7 +76,7 @@ export function CurrencyRates({ code, range }: CurrencyRatesProps) {
       <RateChart
         data={toChartPoints(rates)}
         lines={hasSell ? buyAndSell : singleValue}
-        label={`${currencyName(code)}, ${last.unit}, por fecha`}
+        label={`Gráfico de ${currencyName(code)}, ${last.unit}. Los valores están en la tabla siguiente.`}
       />
       <DataTable
         key={code}

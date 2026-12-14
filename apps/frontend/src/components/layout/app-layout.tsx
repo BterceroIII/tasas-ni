@@ -6,7 +6,7 @@ import { toggleTheme } from "@/lib/theme";
 import { API_BASE_URL } from "@/services/api";
 
 const links = [
-  { to: "/", label: "Tipo oficial" },
+  { to: "/", label: "Por fecha" },
   { to: "/monedas", label: "Monedas" },
   { to: "/series", label: "Series y CSV" },
   { to: "/ingestas", label: "Ingestas" },
@@ -28,8 +28,8 @@ export function AppLayout() {
               <Link
                 key={to}
                 to={to}
-                activeOptions={{ exact: to === "/" }}
-                className="rounded-md px-2 py-2 text-sm font-medium whitespace-nowrap sm:px-3 text-muted-foreground hover:text-foreground"
+                activeOptions={{ exact: to === "/", includeSearch: false }}
+                className="rounded-md px-2 py-2 -outline-offset-2 text-sm font-medium whitespace-nowrap sm:px-3 text-muted-foreground hover:text-foreground"
                 activeProps={{ className: "bg-muted text-link!" }}
               >
                 {label}

@@ -19,6 +19,10 @@ const longDate = new Intl.DateTimeFormat("es-NI", {
   dateStyle: "long",
   timeZone: "UTC",
 });
+const weekdayDate = new Intl.DateTimeFormat("es-NI", {
+  dateStyle: "full",
+  timeZone: "UTC",
+});
 const shortDate = new Intl.DateTimeFormat("es-NI", {
   day: "numeric",
   month: "short",
@@ -32,6 +36,11 @@ const dateTime = new Intl.DateTimeFormat("es-NI", {
 });
 
 export const formatLongDate = (date: string) => longDate.format(new Date(date));
+/** "viernes 15 de marzo de 2019". The day name shows a swapped day and month. */
+export const formatWeekdayDate = (date: string) =>
+  weekdayDate.format(new Date(date)).replace(",", "");
+export const isWeekend = (date: string) =>
+  [0, 6].includes(new Date(date).getUTCDay());
 export const formatShortDate = (date: string) =>
   shortDate.format(new Date(date));
 export const formatDateTime = (instant: string) =>

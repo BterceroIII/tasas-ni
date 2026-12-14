@@ -22,11 +22,20 @@ export function SeriesPage() {
   const [category, setCategory] = useState("ALL");
   const { data, error, isPending, isError, refetch } = useSeries();
 
-  const series = data?.filter(
-    (item) =>
-      (category === "ALL" || item.category === category) &&
-      `${item.code} ${item.name}`.toLowerCase().includes(search.toLowerCase()),
-  );
+  // The official rate goes first: it is the most used, and "O" left it last.
+  const series = data
+    ?.filter(
+      (item) =>
+        (category === "ALL" || item.category === category) &&
+        `${item.code} ${item.name}`
+          .toLowerCase()
+          .includes(search.toLowerCase()),
+    )
+    .toSorted(
+      (a, b) =>
+        Number(b.category === "OFFICIAL_RATE") -
+        Number(a.category === "OFFICIAL_RATE"),
+    );
 
   return (
     <div className="space-y-6">

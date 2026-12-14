@@ -54,6 +54,7 @@ export function StartIngestionForm({ adminKey }: { adminKey: string }) {
                 type="date"
                 min="2026-01-01"
                 aria-invalid={!!errors[side]}
+                aria-describedby="ingestion-error"
                 {...form.register(side)}
               />
             </Field>
@@ -68,7 +69,7 @@ export function StartIngestionForm({ adminKey }: { adminKey: string }) {
           espera 15 segundos entre documentos.
         </p>
       )}
-      <FieldError errors={[errors.to, errors.root]} />
+      <FieldError id="ingestion-error" errors={[errors.to, errors.root]} />
     </form>
   );
 }

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 import { RatePlot, type RatePlotProps } from "./rate-plot";
 
-/** The table next to each chart has the same values, also for screen readers. */
+/** For a screen reader it is an image. Each page adds a table with the values. */
 export function RateChart({
   label,
   ...props

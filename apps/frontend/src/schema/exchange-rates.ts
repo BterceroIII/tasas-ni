@@ -22,22 +22,48 @@ export const currencyRateSchema = z.object({
 });
 export type CurrencyRate = z.infer<typeof currencyRateSchema>;
 
+const currencyCode = z.string().regex(/^[A-Z]{3}$/);
+
 const publishedDate = z.iso
   .date("Escribe una fecha")
   .refine((date) => date >= FIRST_DATE, "Los datos empiezan en 2012")
   .refine((date) => date <= today(), "La fecha no puede ser futura");
 
-export const converterSchema = z.object({
-  amount: z.coerce
-    .number<string>("Escribe un monto")
-    .positive("El monto debe ser mayor que 0")
-    .max(1e12, "El monto es demasiado grande"),
-  currency: z.string(),
+const MAX_AMOUNT = 1e12;
+const directionSchema = z.enum(["to-cordobas", "from-cordobas"]);
+export type Direction = z.infer<typeof directionSchema>;
+
+/** Fields of the form. The amount is text while the user types. */
+export const rateFormSchema = z.object({
   date: publishedDate,
-  direction: z.enum(["to-cordobas", "from-cordobas"]),
+  currency: z.string(),
+  amount: z
+    .string()
+    .min(1, "Escribe un monto")
+    .pipe(
+      z.coerce
+        .number<string>("Escribe un monto")
+        .positive("El monto debe ser mayor que 0")
+        .max(MAX_AMOUNT, "El monto es demasiado grande"),
+    ),
+  direction: directionSchema,
 });
-export type ConverterInput = z.input<typeof converterSchema>;
-export type Conversion = z.output<typeof converterSchema>;
+export type RateFormInput = z.input<typeof rateFormSchema>;
+export type RateQuery = z.output<typeof rateFormSchema>;
+
+/** The same query in the URL. A wrong value counts as missing. */
+export const rateSearchSchema = z.object({
+  date: publishedDate.optional().catch(undefined),
+  currency: currencyCode.optional().catch(undefined),
+  amount: z.number().positive().max(MAX_AMOUNT).optional().catch(undefined),
+  direction: directionSchema.optional().catch(undefined),
+});
+
+/** Names the rate that led to a document. */
+export const documentSearchSchema = z.object({
+  code: currencyCode.optional().catch(undefined),
+  date: publishedDate.optional().catch(undefined),
+});
 
 /** Range in the URL. A wrong value falls back to the last 90 days. */
 export const rangeSearchSchema = z.object({

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import {
   currencyRateSchema,
@@ -7,6 +7,7 @@ import {
   type DateRange,
   type OfficialRate,
 } from "@/schema/exchange-rates";
+import { daysAgo, today } from "@/lib/dates";
 import { api } from "@/services/api";
 
 export const exchangeRatesQueryKey = ["exchange-rates"] as const;
@@ -21,11 +22,6 @@ function toCurrencyRate({ date, rate, documentId }: OfficialRate) {
     sell: null,
     documentId,
   } satisfies CurrencyRate;
-}
-
-export async function fetchLatestOfficialRate() {
-  const { data } = await api.get("/exchange-rates/official/latest");
-  return officialRateSchema.parse(data);
 }
 
 export async function fetchOfficialRate(date: string) {
@@ -61,19 +57,8 @@ export async function fetchRates(
   return currencyRateSchema.array().parse(data);
 }
 
-export function useLatestOfficialRate() {
-  return useQuery({
-    queryKey: [...exchangeRatesQueryKey, "latest"],
-    queryFn: fetchLatestOfficialRate,
-  });
-}
-
 /** Rates of a currency and of the dollar on the same date. */
-export function useConversionRates(
-  code: string,
-  date: string,
-  enabled: boolean,
-) {
+export function useConversionRates(code: string, date: string) {
   return useQuery({
     queryKey: [...exchangeRatesQueryKey, "conversion", code, date],
     queryFn: async () => {
@@ -83,7 +68,8 @@ export function useConversionRates(
       ]);
       return { rate, official };
     },
-    enabled,
+    // The old rate stays until the new one arrives. It carries its own date.
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -97,3 +83,19 @@ export function useRates(code: string, range: DateRange) {
       query?.queryKey[2] === code ? previous : undefined,
   });
 }
+
+/** The rate that led to a document, only when both values are known. */
+export function useRate(code: string, date: string) {
+  return useQuery({
+    queryKey: [...exchangeRatesQueryKey, "single", code, date],
+    queryFn: () => fetchRate(code, date),
+  });
+}
+
+/**
+ * Days with a rate, from the oldest to the newest.
+ * shortcut: covers 5 years, the limit of one request; ask for more ranges when
+ * there are older documents loaded.
+ */
+export const usePublishedRates = (code: string) =>
+  useRates(code, { from: daysAgo(1825), to: today() });

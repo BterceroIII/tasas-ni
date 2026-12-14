@@ -15,17 +15,27 @@ export function currencyName(code: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-/**
- * Córdobas for one unit of the currency. The source quotes some currencies as
- * "USD por EUR" and the others as "JPY por USD", so the operation changes.
- */
+const smallRate = new Intl.NumberFormat("en-US", {
+  minimumSignificantDigits: 6,
+  maximumSignificantDigits: 6,
+});
+
+/** The BCN uses 4 decimals. Below 1 they are too few to repeat the operation. */
+export const formatRate = (value: number) =>
+  value >= 1 ? value.toFixed(4) : smallRate.format(value);
+
+/** Some currencies come as "USD por EUR" and the others as "JPY por USD". */
+export const isQuotedInDollars = (rate: CurrencyRate) =>
+  rate.unit.startsWith("USD por");
+
+/** Córdobas for one unit of the currency. */
 export function cordobasPerUnit(
   rate: CurrencyRate,
   cordobasPerDollar: number,
 ): number {
   if (rate.code === "USD") return cordobasPerDollar;
   const value = Number(rate.buy);
-  return rate.unit.startsWith("USD por")
+  return isQuotedInDollars(rate)
     ? value * cordobasPerDollar
     : cordobasPerDollar / value;
 }

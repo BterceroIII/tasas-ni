@@ -1,13 +1,17 @@
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi, useCanGoBack, useRouter } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { QueryError } from "@/components/shared/query-error";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/dates";
 import type { SourceDocument } from "@/schema/documents";
 import { useDocument } from "@/services/documents/documents.service";
+
+import { ConsultedRate } from "../components/consulted-rate";
 
 const route = getRouteApi("/documentos/$id");
 
@@ -24,16 +28,33 @@ const sizeFormat = new Intl.NumberFormat("es-NI", {
 
 export function DocumentPage() {
   const { id } = route.useParams();
+  const { code, date } = route.useSearch();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   const { data, error, isPending, isError, refetch } = useDocument(id);
 
   return (
     <div className="max-w-3xl space-y-6">
+      {canGoBack && (
+        <Button
+          type="button"
+          variant="link"
+          className="h-auto min-h-6 px-0!"
+          onClick={() => router.history.back()}
+        >
+          <ArrowLeft aria-hidden="true" />
+          Volver
+        </Button>
+      )}
       <PageHeader
         title="Documento de origen"
         description="Es el archivo del BCN del que salió el valor. Se guarda tal como se descargó."
       />
       <Card>
-        <CardContent>
+        <CardContent className="space-y-4">
+          {code && date && (
+            <ConsultedRate documentId={id} code={code} date={date} />
+          )}
           {isPending && <Skeleton className="h-72 w-full" />}
           {isError && (
             <QueryError error={error} onRetry={() => void refetch()} />

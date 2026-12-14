@@ -7,6 +7,7 @@
 
 :root {
   --link: var(--primary);
+  --control: oklch(0.63 0.035 257); /* border of a field: 3:1 or more */
   --error: oklch(0.55 0.2 25.3313); /* destructive, readable as text */
   --radius: 0.5rem;
   --background: oklch(0.9842 0.0034 247.8575);
@@ -73,6 +74,7 @@
   color-scheme: dark; /* native date pickers and scrollbars */
   /* Primary has 4:1 on the dark card, and small text needs 4.5:1. */
   --link: oklch(0.72 0.14 277.1173);
+  --control: oklch(0.55 0.035 257);
   --error: oklch(0.72 0.17 25.723);
   --background: oklch(0.1526 0.0315 266.26);
   --foreground: oklch(1 0 0);
@@ -146,6 +148,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-link: var(--link);
+  --color-control: var(--control);
   --color-error: var(--error);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -206,7 +209,10 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2;
   }
   body {
     @apply bg-background text-foreground;

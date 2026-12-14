@@ -62,7 +62,7 @@ La app web (`apps/frontend`) tiene una página por cada parte de la API:
 
 | Página | Qué muestra |
 |---|---|
-| Tipo oficial | Tasa actual, conversor entre córdobas y cualquier moneda, e histórico desde 2012 |
+| Por fecha | Tasa en córdobas de cualquier moneda en una fecha, cómo se calcula, conversor e histórico desde 2012. La consulta queda en la URL |
 | Monedas | Compra y venta de cada moneda, con gráfico y tabla por fechas |
 | Series y CSV | Catálogo de series y descarga del CSV |
 | Ingestas | Historial de cargas e inicio de una carga, con la clave de administración |

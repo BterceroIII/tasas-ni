@@ -25,7 +25,7 @@ export const rateColumns = [
   }),
   column.accessor("documentId", {
     header: "Origen",
-    cell: ({ getValue }) => <DocumentLink documentId={getValue()} />,
+    cell: ({ row }) => <DocumentLink rate={row.original} />,
     enableSorting: false,
   }),
 ];

@@ -39,9 +39,10 @@ export function AdminKeyCard({ onValidKey }: AdminKeyCardProps) {
               type="password"
               autoComplete="off"
               aria-invalid={!!errors.adminKey}
+              aria-describedby="adminKey-error"
               {...form.register("adminKey")}
             />
-            <FieldError errors={[errors.adminKey]} />
+            <FieldError id="adminKey-error" errors={[errors.adminKey]} />
           </Field>
           <Button type="submit" disabled={isSubmitting}>
             Ver ingestas

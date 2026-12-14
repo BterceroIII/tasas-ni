@@ -73,6 +73,8 @@ export function RatePlot({ data, lines, mark }: RatePlotProps) {
     <ResponsiveContainer>
       <LineChart
         data={points}
+        // Its focusable svg cannot live inside role="img": the table is the way in.
+        accessibilityLayer={false}
         margin={{ top: 24, right: 16, bottom: 0, left: 0 }}
       >
         <CartesianGrid vertical={false} stroke="var(--border)" />
