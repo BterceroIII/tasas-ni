@@ -250,6 +250,88 @@ No cambia el backend.
 - [x] **9.4 Claude.** Quitar la página de ingestas, que pediste por no ser útil. La
   administración queda en la API.
 
+### Fase 10. Servidor MCP (unas 9 h)
+
+Un asistente como Claude podrá preguntar por una tasa y recibir el valor con el
+documento del BCN que lo respalda. Propuesta del 13 de diciembre de 2026, pendiente
+de tu aprobación.
+
+Es una fase para aprender. En cada paso marcado **Tú**, Claude explica primero el
+concepto, tú escribes el código y Claude lo revisa. No se pasa al siguiente hasta
+que se cumple su "Listo cuando".
+
+**Decisiones propuestas**
+
+| # | Pregunta | Propuesta |
+|---|---|---|
+| D8 | ¿Qué librería usar? | `@nestjs/mcp`, el módulo oficial de Nest. Permite declarar cada herramienta con un decorador y usar los services que ya existen |
+| D9 | ¿Cómo se conecta el asistente? | Por HTTP, en la misma app: `/api/v1/mcp`. No hace falta otro proceso |
+| D10 | ¿Qué puede hacer el asistente? | Solo leer. Nunca se publica una herramienta de `/admin` |
+| D11 | ¿Quién calcula? | El código. El modelo no convierte montos, porque puede equivocarse |
+
+`@nestjs/mcp` exige Nest 12 y el backend usa Nest 11. Si la actualización falla, la
+alternativa es usar el SDK oficial de MCP desde un controller, sin cambiar de Nest.
+`@nestjs/ai` no sirve aquí: es para que tu app llame a un modelo. En MCP ocurre lo
+contrario, el modelo llama a tu app. Por eso no hay costo de IA y se cumple *RNF-13*.
+
+**Herramientas**
+
+| Nombre | Recibe | Devuelve |
+|---|---|---|
+| `list_currencies` | Nada | Código y unidad de cada moneda |
+| `get_exchange_rate` | Moneda y fecha | Valor publicado, unidad y documento |
+| `convert_amount` | Monto, moneda de origen, moneda de destino y fecha | Resultado, tasas usadas y documentos |
+| `get_rate_history` | Moneda, desde y hasta (máximo 100 días) | Un valor por día publicado |
+
+**Pasos**
+
+- [ ] **10.1 Claude.** Subir el backend a Nest 12 y TypeScript 6, en un commit
+  aparte. En una copia temporal ya compila y pasa el lint. Los tests no arrancan
+  todavía: TypeScript 6 pide un `rootDir` explícito en `tsconfig.json`. Jest necesita
+  Node 24.9 o superior para cargar Nest 12, y hay que anotarlo en el README.
+  *Listo cuando:* pasan los unitarios y los e2e de hoy, y la API responde igual.
+- [ ] **10.2 Tú.** Concepto: qué es un servidor, un cliente y una herramienta.
+  Registrar `McpModule` en `modules/mcp/`, con nombre, versión e instrucciones que
+  digan que el servicio no es oficial.
+  *Listo cuando:* MCP Inspector se conecta y muestra una lista vacía.
+- [ ] **10.3 Tú.** Concepto: el nombre, la descripción y el esquema son lo único que
+  ve el modelo. Escribir `get_exchange_rate` solo para USD, sobre
+  `ExchangeRatesService`.
+  *Listo cuando:* Inspector devuelve `32.6519` para el 15 de marzo de 2019.
+- [ ] **10.4 Claude.** Adaptar las piezas globales. El filtro de errores y
+  `ThrottlerGuard` esperan una petición HTTP, y Nest también los ejecuta dentro de
+  cada herramienta. Los errores de base de datos no deben llegar al asistente.
+  *Listo cuando:* una fecha sin dato devuelve un error que el modelo puede leer, y
+  el límite de peticiones sigue activo.
+- [ ] **10.5 Tú.** Conectar Claude Code a tu servidor y preguntar por una tasa.
+  *Listo cuando:* Claude usa la herramienta y cita el documento.
+
+**Punto de control:** aquí ya tienes un MCP que funciona. Lo demás lo completa.
+
+- [ ] **10.6 Tú.** Agregar las otras monedas a `get_exchange_rate`, y escribir
+  `list_currencies` y `get_rate_history`.
+  *Listo cuando:* un domingo responde que no hubo publicación y no inventa un valor.
+- [ ] **10.7 Tú y Claude.** Concepto: por qué el modelo no calcula. Escribir
+  `convert_amount` con `Decimal`, con la misma fórmula que usa la app web.
+  *Listo cuando:* los tests cubren una moneda en "USD por EUR", otra en "JPY por
+  USD" y una conversión a córdobas, y el resultado coincide con la app web.
+- [ ] **10.8 Claude.** Seguridad: revisar los encabezados `Origin` y `Host`, agregar
+  el MCP al modelo de amenazas y escribir el e2e del flujo principal.
+  *Listo cuando:* una petición desde otro sitio web recibe 403, y la lista de
+  herramientas no incluye ninguna de administración.
+- [ ] **10.9 Tú y Claude.** Escribir el ADR 0007 y la sección del README con la forma
+  de conectarlo. Grabar una demo corta para el portafolio.
+
+Fuera de esta fase: publicar el servidor en internet, login, y los otros dos tipos de
+pieza de MCP (recursos y prompts). Claude Code funciona en local. Los conectores de
+claude.ai necesitan una dirección pública con HTTPS.
+
+Referencias: [módulo MCP de Nest](https://docs.nestjs.com/mcp/overview),
+[tutorial](https://docs.nestjs.com/tutorials/mcp-server),
+[migración a Nest 12](https://docs.nestjs.com/migration-guide),
+[MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) y
+[MCP en Claude Code](https://code.claude.com/docs/en/mcp).
+
 ## 6. Riesgos
 
 | Riesgo | Qué hacer |
@@ -258,6 +340,7 @@ No cambia el backend.
 | Cambia otra vez la ruta o el formato del PDF | Fallar con un error claro, guardar el original y agregar un fixture |
 | Se renueva el certificado del SOAP en enero | Error que nombre la causa y pasos para actualizar el intermedio |
 | El BCN suspende el SOAP | La API sigue sirviendo lo guardado |
+| `@nestjs/mcp` es muy nuevo (1.0.0, diciembre de 2026) | Fijar la versión. Las herramientas solo llaman a services, así que cambiar de librería toca un módulo |
 | El alcance crece | Parar en el punto de control de la fase 4 |
 
 ## 7. Comprobación de cobertura
