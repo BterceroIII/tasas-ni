@@ -20,7 +20,7 @@ export function YearlyTable({ history }: { history: HistoryPoint[] }) {
 
   return (
     <details className="text-sm">
-      <summary className="w-fit cursor-pointer rounded-sm py-1 font-medium text-link underline-offset-4 hover:underline">
+      <summary className="w-fit cursor-pointer rounded-sm py-1 font-medium text-link underline underline-offset-4">
         Ver los valores por año
       </summary>
       <Table className="mt-3 max-w-lg tabular-nums">

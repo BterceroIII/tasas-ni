@@ -52,8 +52,8 @@ Páginas actuales: tasa por fecha con conversor e histórico, monedas con compra
 venta, series con CSV y documento de origen.
 
 - La app solo lee datos. No pide la clave de administración.
-- La acción más usada es copiar la tasa de una fecha de otro año. Por eso la tasa y
-  su botón de copiar llevan el color primario.
+- La acción más usada es copiar la tasa de una fecha de otro año. Por eso la tasa lleva
+  el color de acento y su botón de copiar es el principal.
 - Hay 39 monedas además del dólar. Su histórico se carga por partes y tiene huecos.
   La interfaz muestra un hueco como hueco y nunca inventa valores intermedios.
 - Cada moneda tiene su unidad: el euro va en dólares por euro, y el yen en yenes por
@@ -78,9 +78,12 @@ solo en local.
 - **Tema:** el de tweakcn que eligió el autor
   (`tweakcn.com/r/themes/cmnfqba56000104la8fufb2f1`), con la fuente Inter, en claro
   y oscuro. Los ajustes de contraste están en `src/index.css`.
-- **Color de acento:** magenta, `#C4006B` en claro y `#FF5CA8` en oscuro. Lo eligió el
-  autor en lugar del índigo del tema. Se usa poco: la tasa, la acción principal, los
-  enlaces, la selección y la primera línea de un gráfico.
+- **Color de acento:** amarillo resaltador, `#FFE100`. Lo eligió el autor en lugar del
+  índigo del tema, después de probar el magenta. Marca la tasa como un resaltador
+  sobre papel. Va solo en la tasa, la página activa, el día elegido y los gráficos, y
+  en oscuro también en el foco. Es siempre un fondo con texto oscuro: sobre blanco no
+  sirve como texto ni como línea. Los botones y los enlaces van en tinta oscura, o en
+  blanco en el tema oscuro.
 - **Idioma:** textos de la interfaz en español.
 
 ## Evidence on Hand

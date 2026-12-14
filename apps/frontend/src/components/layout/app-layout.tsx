@@ -29,7 +29,9 @@ export function AppLayout() {
                 to={to}
                 activeOptions={{ exact: to === "/", includeSearch: false }}
                 className="rounded-md px-2 py-2 -outline-offset-2 text-sm font-medium whitespace-nowrap sm:px-3 text-muted-foreground hover:text-foreground"
-                activeProps={{ className: "bg-muted text-link!" }}
+                activeProps={{
+                  className: "bg-highlight text-highlight-foreground!",
+                }}
               >
                 {label}
               </Link>
@@ -62,7 +64,7 @@ export function AppLayout() {
           </p>
           <a
             href={`${API_BASE_URL}/docs`}
-            className="font-medium text-link underline-offset-4 hover:underline"
+            className="font-medium text-link underline underline-offset-4"
           >
             Documentación de la API
           </a>

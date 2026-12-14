@@ -23,7 +23,7 @@ export function RateResult({ rate, official }: RateResultProps) {
   return (
     <div className="space-y-5">
       <output className="block space-y-2">
-        <span className="block text-3xl font-semibold whitespace-nowrap text-primary tabular-nums min-[22.5rem]:text-4xl sm:text-6xl">
+        <span className="-ml-2 block w-fit bg-highlight px-2 py-1 text-3xl font-semibold whitespace-nowrap text-highlight-foreground tabular-nums min-[22.5rem]:text-4xl sm:text-6xl">
           C$ {value}
         </span>
         <span className="block text-pretty">
